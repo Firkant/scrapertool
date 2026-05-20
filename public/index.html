@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unmatched Stats</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Unmatched Analytics</p>
+        <h1>Fighter Stats Dashboard</h1>
+        <p class="subtitle">
+          Explore fighter matchups, map performance, and play data from your Unmatched database.
+        </p>
+      </div>
+
+      <div class="hero-card">
+        <span class="hero-card-label">Database Status</span>
+        <strong id="statusText">Loading...</strong>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span>Total Fighters</span>
+        <strong id="totalFighters">—</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Total Matchups</span>
+        <strong id="totalMatchups">—</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Total Map Rows</span>
+        <strong id="totalMaps">—</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Total Plays</span>
+        <strong id="totalPlays">—</strong>
+      </article>
+    </section>
+
+    <section class="toolbar">
+      <div class="field">
+        <label for="fighterSearch">Search fighter</label>
+        <input id="fighterSearch" type="search" placeholder="Type a fighter name..." />
+      </div>
+
+      <div class="field">
+        <label for="fighterSelect">Choose fighter</label>
+        <select id="fighterSelect">
+          <option value="">Loading fighters...</option>
+        </select>
+      </div>
+
+      <button id="loadFighterBtn">View Fighter</button>
+    </section>
+
+    <section id="fighterPanel" class="fighter-panel hidden">
+      <div class="fighter-heading">
+        <div>
+          <p class="eyebrow">Selected Fighter</p>
+          <h2 id="fighterName">—</h2>
+        </div>
+
+        <div class="pill" id="fighterRecord">—</div>
+      </div>
+
+      <div class="mini-grid">
+        <article>
+          <span>Matchup Rows</span>
+          <strong id="fighterMatchupCount">—</strong>
+        </article>
+
+        <article>
+          <span>Map Rows</span>
+          <strong id="fighterMapCount">—</strong>
+        </article>
+
+        <article>
+          <span>Known Plays</span>
+          <strong id="fighterPlayCount">—</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Fighter Matchups</h2>
+          <span id="matchupCount" class="muted">—</span>
+        </div>
+
+        <div id="fighterMatchups" class="card-list">
+          <p class="empty">Select a fighter to view matchups.</p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Map Performance</h2>
+          <span id="mapCount" class="muted">—</span>
+        </div>
+
+        <div id="fighterMaps" class="card-list">
+          <p class="empty">Select a fighter to view map stats.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Top Matchups</h2>
+        <span class="muted">Sorted by plays</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fighter A</th>
+              <th>Fighter B</th>
+              <th>Score</th>
+              <th>Plays</th>
+              <th>Win Rate A</th>
+            </tr>
+          </thead>
+          <tbody id="topMatchupsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

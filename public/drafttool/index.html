@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unmatched Draft Tool</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Unmatched Draft Tool</p>
+        <h1>Matchup Matrix</h1>
+        <p class="subtitle">
+          Compare fighter win rates across the roster. Rows are “you”, columns are the opponent.
+        </p>
+      </div>
+
+      <a class="home-link" href="/">Stats Dashboard</a>
+    </header>
+
+    <section class="controls">
+      <div id="controls">
+        <div class="axis-control">
+          <label>Min plays</label>
+          <input id="minPlaysInput" type="number" value="0" min="0" />
+        </div>
+        <button id="addColBtn">+ Add column</button>
+        <button id="addRowBtn">+ Add row</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="legend">
+      <div class="legend-item">
+        <span class="swatch bad"></span>
+        Bad matchup
+      </div>
+
+      <div class="legend-item">
+        <span class="swatch mid"></span>
+        Even
+      </div>
+
+      <div class="legend-item">
+        <span class="swatch good"></span>
+        Good matchup
+      </div>
+
+      <div class="legend-item">
+        <span class="swatch empty"></span>
+        No stats
+      </div>
+    </section>
+
+    <section class="matrix-shell">
+      <div id="loading" class="loading">Loading matchup matrix...</div>
+      <div id="matrixContainer" class="matrix-container"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

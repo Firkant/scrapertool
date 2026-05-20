@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draft Helper – Unmatched</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Page-specific overrides ── */
+    .pool-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fighter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 999px;
+      background: white;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s, border-color 0.1s, color 0.1s;
+    }
+
+    .fighter-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .fighter-chip.in-pool {
+      background: #111827;
+      border-color: #111827;
+      color: white;
+    }
+
+    .fighter-chip.opponent {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: white;
+    }
+
+    .fighter-chip.my-pick {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .fighter-chip .chip-remove {
+      font-size: 0.65rem;
+      opacity: 0.7;
+    }
+
+    .section-card {
+      border: 1px solid #d8dde6;
+      border-radius: 18px;
+      padding: 20px;
+      background: white;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .section-card h2 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .section-card .section-hint {
+      margin: 0 0 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-card {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .result-card.top {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .result-name {
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .result-score {
+      font-size: 1.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result-score.good  { color: #16a34a; }
+    .result-score.mid   { color: #ca8a04; }
+    .result-score.bad   { color: #dc2626; }
+
+    .result-breakdown {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .result-bar-wrap {
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .result-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    .no-results {
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 12px 0;
+    }
+
+    .counter {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #111827;
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .step-label {
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .my-picks-count {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .my-picks-count label {
+      margin: 0;
+      font-weight: 900;
+      font-size: 0.88rem;
+    }
+
+    .my-picks-count input {
+      width: 70px;
+      min-height: 32px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0 8px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="header">
+      <div>
+        <p class="eyebrow">Unmatched Draft Tool</p>
+        <h1>Draft Helper</h1>
+        <p class="subtitle">Build the legal pool, mark your opponent's picks, and get the statistically optimal picks for your roster.</p>
+      </div>
+      <a href="/" class="home-link">Stats Dashboard</a>
+    </header>
+
+    <!-- Step 1: Pool -->
+    <div class="section-card">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <span class="step-label">Legal fighter pool</span>
+        <span class="counter" id="poolCounter">0 selected</span>
+      </div>
+      <p class="section-hint">Click fighters to add them to the pool (20–50). These are all fighters either player may draft from.</p>
+      <div class="pool-grid" id="allFighters"></div>
+    </div>
+
+    <!-- Step 2: Opponent picks -->
+    <div class="section-card">
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <span class="step-label">Opponent's picked fighters</span>
+        <span class="counter" id="oppCounter">0 selected</span>
+      </div>
+      <p class="section-hint">Mark fighters your opponent has already drafted (1–5). Must be in the pool.</p>
+      <div class="pool-grid" id="opponentPicks"></div>
+    </div>
+
+    <!-- Step 3: How many picks -->
+    <div class="section-card">
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <span class="step-label">How many fighters are you picking?</span>
+      </div>
+      <div class="my-picks-count">
+        <label for="myPickCount">Number of picks</label>
+        <input type="number" id="myPickCount" min="1" max="5" value="1" />
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="section-card">
+      <div class="step-row">
+        <div class="step-num">4</div>
+        <span class="step-label">Recommended picks</span>
+      </div>
+      <p class="section-hint">
+        Scored against your opponent's confirmed picks (<strong>weighted 2×</strong>) plus all remaining pool fighters they could still draft (<strong>weighted 1×</strong>). Fighters already picked by your opponent are excluded.
+      </p>
+      <div id="results"><p class="no-results">Complete steps 1 and 2 to see recommendations.</p></div>
+    </div>
+
+  </div>
+
+  <div class="tooltip" id="draftTooltip"></div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────────────
+    let allFighters = [];
+    let matchups = [];
+    let matchupLookup = new Map();
+      
+    const pool = new Set();       // fighters in the legal pool
+    const oppPicks = new Set();   // opponent's confirmed picks
+       
+    // ── Fetch ──────────────────────────────────────────────────────────────
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} → ${res.status}`);
+      return res.json();
+    }
+
+    // ── Lookup helpers ─────────────────────────────────────────────────────
+    function makeKey(a, b) {
+      return [a, b].sort((x, y) => x.localeCompare(y)).join("|||");
+    }
+
+    function buildLookup() {
+      matchupLookup = new Map();
+      for (const row of matchups) {
+        matchupLookup.set(makeKey(row.fighter_a, row.fighter_b), row);
+      }
+    }
+
+    function number(v) { return Number(v || 0); }
+
+    function getWinRate(me, opponent) {
+      if (me === opponent) return null;
+      const m = matchupLookup.get(makeKey(me, opponent));
+      if (!m) return null;
+      const wins   = m.fighter_a === me ? number(m.wins_a) : number(m.wins_b);
+      const losses = m.fighter_a === me ? number(m.wins_b) : number(m.wins_a);
+      const total  = wins + losses || number(m.plays);
+      if (!total) return null;
+      return wins / total;
+    }
+
+    // ── Scoring ────────────────────────────────────────────────────────────
+    //
+    // For each candidate fighter (in pool, not picked by opponent):
+    //   score = weighted average win rate across the opponent's threat set
+    //
+    // Threat set:
+    //   - confirmed opp picks  → weight 2
+    //   - remaining pool fighters (could still be drafted by opp) → weight 1
+    //
+    // Only matchups with data contribute; we track coverage separately.
+
+    function scoreFighter(candidate) {
+      const confirmed = [...oppPicks];
+      const remaining = [...pool].filter(f => f !== candidate && !oppPicks.has(f));
+
+      let weightedSum = 0;
+      let totalWeight = 0;
+      let matched = 0;
+      const breakdown = [];
+
+      for (const opp of confirmed) {
+        const wr = getWinRate(candidate, opp);
+        if (wr !== null) {
+          weightedSum += wr * 10;
+          totalWeight += 2;
+          matched++;
+          breakdown.push({ fighter: opp, rate: wr, weight: 2 });
+        }
+      }
+
+      for (const opp of remaining) {
+        const wr = getWinRate(candidate, opp);
+        if (wr !== null) {
+          weightedSum += wr * 1;
+          totalWeight += 1;
+          matched++;
+          breakdown.push({ fighter: opp, rate: wr, weight: 1 });
+        }
+      }
+
+      const score = totalWeight > 0 ? weightedSum / totalWeight : null;
+      return { candidate, score, matched, total: confirmed.length + remaining.length, breakdown };
+    }
+
+    function getTopCombinations(n) {
+      // For n=1 just rank individually. For n>1 find best non-overlapping set
+      // by a greedy highest-marginal-gain approach (good enough for ≤5 picks).
+      const candidates = [...pool].filter(f => !oppPicks.has(f));
+      const scored = candidates
+        .map(scoreFighter)
+        .filter(s => s.score !== null)
+        .sort((a, b) => b.score - a.score);
+
+      if (n === 1) return scored.slice(0, 10);
+
+      // Greedy: pick top scorer, remove from pool, rescore, repeat
+      const picked = [];
+      const remaining = new Set(candidates);
+
+      for (let i = 0; i < n && remaining.size > 0; i++) {
+        const rescored = [...remaining]
+          .map(scoreFighter)
+          .filter(s => s.score !== null)
+          .sort((a, b) => b.score - a.score);
+
+        if (rescored.length === 0) break;
+        picked.push(rescored[0]);
+        remaining.delete(rescored[0].candidate);
+      }
+
+      return picked;
+    }
+
+    // ── Render results ─────────────────────────────────────────────────────
+    function renderResults() {
+      const el = document.getElementById("results");
+      const n = Math.max(1, Math.min(5, parseInt(document.getElementById("myPickCount").value) || 1));
+
+      if (pool.size < 2) {
+        el.innerHTML = `<p class="no-results">Add at least 2 fighters to the pool.</p>`;
+        return;
+      }
+      if (oppPicks.size < 1) {
+        el.innerHTML = `<p class="no-results">Mark at least 1 opponent pick.</p>`;
+        return;
+      }
+
+      const results = getTopCombinations(n);
+
+      if (results.length === 0) {
+        el.innerHTML = `<p class="no-results">No matchup data found for the current pool. Try a larger pool.</p>`;
+        return;
+      }
+
+      const maxScore = results[0]?.score ?? 1;
+
+      const cards = results.map((r, i) => {
+        const pct = Math.round(r.score * 100);
+        const scoreClass = pct >= 55 ? "good" : pct >= 45 ? "mid" : "bad";
+        const barWidth = Math.round((r.score / Math.max(maxScore, 1)) * 100);
+        const topClass = i === 0 ? "top" : "";
+        const coverage = r.total > 0 ? `${r.matched}/${r.total} matchups in data` : "no data";
+
+        return `
+          <div class="result-card ${topClass}">
+            <div class="result-name">${escapeHtml(r.candidate)}</div>
+            <div class="result-score ${scoreClass}">${pct}%</div>
+            <div class="result-bar-wrap"><div class="result-bar" style="width:${barWidth}%"></div></div>
+            <div class="result-breakdown">Weighted win rate · ${coverage}</div>
+          </div>`;
+      }).join("");
+
+      el.innerHTML = `<div class="results-grid">${cards}</div>`;
+    }
+
+    // ── Chip rendering ─────────────────────────────────────────────────────
+    function escapeHtml(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function renderAllFighters() {
+      const el = document.getElementById("allFighters");
+      el.innerHTML = allFighters.map(f => {
+        const inPool = pool.has(f);
+        return `
+          <button
+            class="fighter-chip${inPool ? " in-pool" : ""}"
+            data-fighter="${escapeHtml(f)}"
+            onclick="togglePool('${escapeHtml(f)}')"
+          >${escapeHtml(f)}</button>`;
+      }).join("");
+      document.getElementById("poolCounter").textContent =
+        `${pool.size} selected`;
+    }
+
+    function renderOpponentPicks() {
+      const el = document.getElementById("opponentPicks");
+      if (pool.size === 0) {
+        el.innerHTML = `<span class="no-results">Add fighters to the pool first.</span>`;
+        return;
+      }
+      el.innerHTML = [...pool].map(f => {
+        const picked = oppPicks.has(f);
+        return `
+          <button
+            class="fighter-chip${picked ? " opponent" : ""}"
+            data-fighter="${escapeHtml(f)}"
+            onclick="toggleOpp('${escapeHtml(f)}')"
+          >${escapeHtml(f)}</button>`;
+      }).join("");
+      document.getElementById("oppCounter").textContent =
+        `${oppPicks.size} selected`;
+    }
+
+    // ── Toggle handlers ────────────────────────────────────────────────────
+    function togglePool(fighter) {
+      if (pool.has(fighter)) {
+        pool.delete(fighter);
+        oppPicks.delete(fighter); // remove from opp if no longer in pool
+      } else {
+        if (pool.size >= 50) return;
+        pool.add(fighter);
+      }
+      renderAllFighters();
+      renderOpponentPicks();
+      renderResults();
+    }
+
+    function toggleOpp(fighter) {
+      if (oppPicks.has(fighter)) {
+        oppPicks.delete(fighter);
+      } else {
+        if (oppPicks.size >= 5) return;
+        oppPicks.add(fighter);
+      }
+      renderOpponentPicks();
+      renderResults();
+    }
+
+    // ── Init ───────────────────────────────────────────────────────────────
+    async function init() {
+      try {
+        const [fightersData, matchupsData] = await Promise.all([
+          fetchJson("/api/fighters"),
+          fetchJson("/api/matchups")
+        ]);
+
+        allFighters = fightersData;
+        matchups    = matchupsData;
+        buildLookup();
+        renderAllFighters();
+        renderOpponentPicks();
+      } catch (err) {
+        console.error(err);
+        document.body.insertAdjacentHTML("afterbegin",
+          `<p style="color:red;padding:16px">${err.message}</p>`);
+      }
+    }
+
+    document.getElementById("myPickCount").addEventListener("input", renderResults);
+
+    init();
+  </script>
+</body>
+</html>
